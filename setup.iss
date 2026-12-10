@@ -11,6 +11,7 @@ PrivilegesRequired=admin
 
 [Files]
 Source: "programa.exe"; DestDir: "{app}"
+Source: "pagalbiniai.dll"; DestDir: "{app}"
 Source: "kursiokai.txt"; DestDir: "{app}"
 
 [Icons]
