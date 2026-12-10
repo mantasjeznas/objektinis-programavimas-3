@@ -14,5 +14,8 @@ flags.tmp: FORCE
 
 FORCE:
 
+programa.exe: main.cpp Failai.cpp Pagalbiniai.cpp $(HEADERS)
+	$(CXX) $(CXXFLAGS) -static main.cpp Failai.cpp Pagalbiniai.cpp -o programa.exe
+
 clean:
 	rm -f *.o programa flags.tmp
