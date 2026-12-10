@@ -1,5 +1,5 @@
-# objektinis-programavimas-2
-![C++](https://img.shields.io/badge/C%2B%2B-17-blue) ![Build](https://img.shields.io/badge/build-Makefile-green) ![Release](https://img.shields.io/badge/release-v1.5-orange)
+# objektinis-programavimas-3
+![C++](https://img.shields.io/badge/C%2B%2B-17-blue) ![Build](https://img.shields.io/badge/build-Makefile-green) ![Release](https://img.shields.io/badge/release-v3.0-orange)
 
 VU objektinio programavimo projektas. Programa skaičiuoja studentų galutinius balus (pagal vidurkį arba medianą), skirsto juos į **vargšiukus** (galutinis < 5) ir **kietiakus** (galutinis ≥ 5), generuoja didelius testinius failus ir matuoja programos greitį su `std::vector` ir `std::list`.
 
@@ -15,15 +15,16 @@ VU objektinio programavimo projektas. Programa skaičiuoja studentų galutinius 
 - Konteinerio pasirinkimas programos pradžioje: `std::vector` arba `std::list`;
 - Perdengti įvesties (`>>`) ir išvesties (`<<`) operatoriai;
 - Abstrakti bazinė klasė `Zmogus` ir išvestinė klasė `studentas`;
-- Rule of three, abstrakčios klasės ir polimorfizmo demonstracija (7 meniu punktas).
+- Rule of three, abstrakčios klasės ir polimorfizmo demonstracija (7 meniu punktas);
+- Windows diegimo programa `setup.exe` ir biblioteka `pagalbiniai.dll`.
 
 ## Diegimas ir paleidimas
 
 Reikia: C++17 kompiliatoriaus (`g++` arba `clang++`) ir `make`.
 
 ```bash
-git clone -b v1.5 https://github.com/mantasjeznas/objektinis-programavimas-2.git
-cd objektinis-programavimas-2
+git clone -b v3.0 https://github.com/mantasjeznas/objektinis-programavimas-3.git
+cd objektinis-programavimas-3
 make
 ./programa
 ```
@@ -37,6 +38,8 @@ Be `make` galima kompiliuoti ir ranka:
 ```bash
 g++ -std=c++17 -O2 *.cpp -o programa
 ```
+
+Windows sistemoje programą galima įdiegti su `setup.exe` arba susikompiliuoti su MinGW (žr. [v3.0 skyrių](#v30-windows-diegimo-programa-ir-dll)).
 
 ## Naudojimas
 
@@ -76,6 +79,7 @@ Pavarde1    Vardas1        8   9   10  ... 9
 | `Failai.h`, `Failai.cpp` | Failų skaitymas, rašymas, generavimas ir greičio analizė |
 | `Pagalbiniai.h`, `Pagalbiniai.cpp` | Įvesties tikrinimas ir pagalbinės funkcijos |
 | `Makefile` | Kompiliavimo taisyklės |
+| `setup.iss` | Inno Setup skriptas Windows diegimo programai `setup.exe` sukurti |
 
 ## Galutinio balo formulė
 
@@ -355,6 +359,60 @@ Kompiliatorius praneš, kad negalima sukurti kintamojo `z`, nes `Zmogus` yra abs
 
 <img src="images/v1.5_kompiliavimo_klaida.png" alt="Kompiliavimo klaida kuriant Zmogus objekta" width="400">
 
+## v3.0: Windows diegimo programa ir DLL
+
+Šioje versijoje programai sukurta Windows diegimo programa `setup.exe` (su Inno Setup 6), o pagalbinės funkcijos iškeltos į biblioteką `pagalbiniai.dll`.
+
+### Diegimas su `setup.exe`
+
+1. Iš [Releases](https://github.com/mantasjeznas/objektinis-programavimas-3/releases) puslapio (v3.0) atsisiųsti `setup.exe`.
+2. Paleisti `setup.exe`. Diegimo programa paprašys administratoriaus teisių ir įdiegs programą į `C:\Program Files\VU\Mantas-Jeznas`.
+3. Programa paleidžiama per nuorodą **Studentu pazymiu skaiciuokle** darbalaukyje arba Start meniu aplanke **VU → Mantas-Jeznas**.
+
+Įdiegti failai:
+
+| Failas | Paskirtis |
+|---|---|
+| `programa.exe` | Pati programa |
+| `pagalbiniai.dll` | Pagalbinių funkcijų biblioteka, kurią naudoja `programa.exe` |
+| `kursiokai.txt` | Pavyzdinis duomenų failas (4 meniu punktas) |
+| `unins000.exe` | Programos išdiegimas |
+
+Programa failus (`vargsiukai.txt`, `kietiakai.txt`, `stud*.txt`, rezultatų failą) skaito ir kuria savo diegimo aplanke, nes nuorodose nurodytas darbinis aplankas `C:\Program Files\VU\Mantas-Jeznas`. Išdiegti galima per **Settings → Apps → Installed apps → Studentu pazymiu skaiciuokle version 3.0 → Uninstall**.
+
+### Administratoriaus teisės
+
+Diegimo programa į registrą (`HKLM\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers`) įrašo reikšmę `RUNASADMIN` failui `C:\Program Files\VU\Mantas-Jeznas\programa.exe`. Tai tas pats, kas programos savybėse pažymėti „Run this program as an administrator“, todėl kiekvieną kartą paleidus programą Windows paprašo administratoriaus teisių. Jų reikia, nes be jų į `C:\Program Files` rašyti negalima. Išdiegiant programą šis įrašas ištrinamas.
+
+### DLL biblioteka
+
+Funkcijos iš `Pagalbiniai.cpp` (`skaicius_input`, `pazymio_apribojimas`, `ignoruoti_eilute`, `random_pazymys`, `pasirinkimas_tarp`) kompiliuojamos į `pagalbiniai.dll`, o `programa.exe` jas kviečia iš šios bibliotekos. Be `pagalbiniai.dll` programa nepasileidžia, todėl diegimo programa ją įdiegia šalia `programa.exe`. Ir `programa.exe`, ir `pagalbiniai.dll` kompiliuojami su `-static`, todėl kitų MinGW DLL failų nereikia.
+
+### Kaip susikompiliuoti pačiam (Windows)
+
+Reikia: MinGW-w64 (pvz. WinLibs GCC), kad `g++` ir `mingw32-make` būtų `PATH` kintamajame, ir Inno Setup 6.
+
+`programa.exe` ir `pagalbiniai.dll` sukuriami viena komanda:
+
+```bat
+mingw32-make programa.exe
+```
+
+Arba ranka:
+
+```bat
+g++ -std=c++17 -O2 -shared -static Pagalbiniai.cpp -o pagalbiniai.dll
+g++ -std=c++17 -O2 -static main.cpp Failai.cpp pagalbiniai.dll -o programa.exe
+```
+
+Tada `setup.iss` atidaromas su Inno Setup Compiler ir spaudžiama **Build → Compile** arba komandinėje eilutėje paleidžiamas `ISCC.exe` (kelias priklauso nuo to, kur įdiegtas Inno Setup):
+
+```bat
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" setup.iss
+```
+
+Sukurtas `setup.exe` atsiranda aplanke `Output`.
+
 ## Testavimo sistemos parametrai
 
 - **CPU:** Apple M1 Pro
@@ -362,6 +420,13 @@ Kompiliatorius praneš, kad negalima sukurti kintamojo `z`, nes `Zmogus` yra abs
 - **Disk:** SSD
 
 ## Release'ų istorija
+
+### [v3.0](https://github.com/mantasjeznas/objektinis-programavimas-3/tree/v3.0)
+- Programa kompiliuojama ir veikia Windows sistemoje: `Makefile` papildytas taikiniu `programa.exe` (`mingw32-make programa.exe`)
+- Inno Setup 6 skriptas `setup.iss` ir diegimo programa `setup.exe`: diegiama į `C:\Program Files\VU\Mantas-Jeznas`, nuorodos darbalaukyje ir Start meniu aplanke VU → Mantas-Jeznas
+- Įdiegta programa automatiškai paleidžiama su administratoriaus teisėmis, kartu įdiegiamas `kursiokai.txt`
+- Pagalbinės funkcijos iškeltos į `pagalbiniai.dll`
+- `README.md` papildytas v3.0 aprašymu (žr. [v3.0 skyrių](#v30-windows-diegimo-programa-ir-dll))
 
 ### [v1.5](https://github.com/mantasjeznas/objektinis-programavimas-2/tree/v1.5)
 - Abstrakti bazinė klasė `Zmogus` ir išvestinė klasė `studentas` (`public Zmogus`)
